@@ -5,6 +5,7 @@ The mapped Richard Spring perimeter covers about **171,130 acres within Rosebud 
 | Record | Reported scope and value |
 | --- | --- |
 | WFIGS perimeter | Incident `2021-MTLG29-000428`, 171,130.1 GIS acres, cause fields `Natural / Other`. This record's investigation and polygon timestamp fields are empty. [Federal perimeter layer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters/FeatureServer/0) |
+| InFORM occurrence | Matches the incident ID, Rosebud origin and dispatch center `MTMCC`. The record has 171,130.07 calculated acres, an incident size of 171,130 acres, and an empty `FinalAcres` field. The cause codes resolve to `Natural / Natural / Other`. The cause comment is empty. [Federal occurrence layer](https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/InFORM_FireOccurrence_Public/FeatureServer/0) |
 | Northern Cheyenne watershed plan | Maps incident `MT-LG29-000428` at 171,130 acres using the August 18, 2021 perimeter. This corroborates which footprint and area were reported. [Watershed plan](https://www.epa.gov/system/files/documents/2024-09/northern-cheyenne-wbp_jan-2024.pdf) |
 | Montana hazard mitigation plan | Reports August 8 discovery and attributes the ignition to coal seams, citing incident reporting. Treat it as a state attribution with the underlying investigation still unlocated. [State plan](https://des.mt.gov/Mitigation/FINAL_2023_MT_MHMP_20231003.pdf) |
 | USDA NRCS Powder River County long-range plan | Reports 17 fires and 128,403 acres in neighboring Rosebud County. The passage gives a total without listing the 17 incident IDs or defining the acreage basis. [NRCS plan, pp. 38–39](https://www.nrcs.usda.gov/sites/default/files/2023-12/Montana-Powder-River-County-Long-Range-Plan-2023.pdf#page=38) |
@@ -26,6 +27,25 @@ python scripts/prb/compare_richard_spring.py --source-dir "$env:TEMP/prbsim-rich
 The command saves the two public GeoJSON responses on first use and reuses them on subsequent runs. It prints the query URLs, response SHA-256 values, source fields, and recomputed area. The WFIGS and TIGERweb response hashes for this run were `a64b72996653cc1800b7a4e6b5a77b3935b492fb3384ed3130cadee44cbe962f` and `4fa4c26b05ac7d5c062cd326826c6fc7af64ba3cbf46d98703ee5a798e3bd10e`, respectively. Live services can revise their records.
 
 The most informative additional record is the 2021 incident list behind the NRCS summary, with incident IDs, origin classifications, and the acreage field used. It would show whether this perimeter belongs in the comparison.
+
+## Public occurrence records and cause coding
+
+On November 23, 2026, the public InFORM layer returned the same Richard Spring
+record by incident ID and by name with a 2021 discovery date. A query for origin
+state `US-MT`, origin county `Rosebud`, and 2021 discovery dates returned **99
+records**. Of the **25** that share Richard Spring's `Natural / Natural / Other`
+codes, **four** say `Coal Seam` in the cause comment after trimming whitespace.
+The other 21, including Richard Spring, have empty cause comments. The codes
+group a range of cases under `Other`, so the 17 incidents in the NRCS estimate
+still need to be identified in the original county roster. [InFORM occurrence records](https://data-nifc.opendata.arcgis.com/maps/nifc::inform-fire-occurrence-data-records)
+
+The Northern Rockies end-of-year table reports 46 fires and 177,181 acres for
+the Rosebud protection unit `MT-LG29`. That table groups incidents under human
+and lightning columns and identifies land protection as its reporting basis.
+Montana's F1000 export dictionary lists dispatch number, reporting role,
+specific cause, and acreage fields. These are useful fields to request from
+the source of the NRCS total, along with its inclusion rules. [2021 Northern Rockies table](https://gacc.nifc.gov/nrcc/predictive/intelligence/ytd_historical/eoy/2021-eoy-unit.htm) ·
+[Montana F1000 export dictionary](https://svc.mt.gov/dnrc/firereports/help/Fields_in_Complete_Download.html)
 
 ## Matched Landsat surface temperature
 

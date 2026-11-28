@@ -184,3 +184,52 @@ per row, and the reported mean. The script and artifacts preserve which cells
 passed screening and which locations were matched. This comparison concerns
 daytime surface temperature. Geology, complete fire history in the reference
 ring, and underground combustion were outside the recorded inputs. [Sources and replay](richard-spring-case.md#matched-landsat-surface-temperature)
+
+### 2026-11-23 — QGIS interval reload follow-up
+
+At `b6bdcd5` with the follow-up test changes, the QGIS 3.44.16 check enabled
+the native **Reload data** mode at one second on the original OGR layer.
+The layer fetched revision 2 from the same URL and reflected the correction
+and withdrawal during the Qt event loop, with the original revision still
+readable from its archive path. The test observed the layer data and HTTP
+hashes. Chromium used **Reload layer**. All 11 selected Playwright checks
+passed across the publication and research workbench specs. This was a local
+synthetic-layer check using headless QGIS with its native timer configured.
+The test receipt records both operations and QGIS's refresh interval. [Replay](observation-publication.md)
+
+## 2026-11-23 — Survey report replay and Richard Spring occurrence check
+
+At `b6bdcd5`, the 114 Node unit tests, 10 Chromium workbench cases, and the
+TypeScript and Vite production build passed. The Chromium comparison applied
+the fictional pair, restored it across reload, and exported the printable and
+JSON reports with the exact original-package digest. The baseline-only area
+has unknown follow-up coverage in the exported report.
+
+The case script replayed the two archived geometry inputs with Shapely 2.2.0
+and pyproj 3.8.0. It reproduced 171,130.09 acres within Rosebud County. The public
+InFORM occurrence for the same incident has 171,130.07 calculated acres and an
+empty final acreage field. Among 99 InFORM records with Rosebud origins and 2021
+discovery dates, 25 share Richard Spring's cause codes and four explicitly say
+coal seam in the comment. The original 17-incident roster and acreage definition
+are needed to reconcile the NRCS figure. [Richard Spring evidence comparison](richard-spring-case.md#public-occurrence-records-and-cause-coding)
+
+## 2026-11-23 — Local-government survey demonstration review
+
+Traced the map, evidence import, and survey comparison through the browser
+entry point, sample package, and tests. Custer County DES and GIS in Miles City
+are a candidate audience for A4. Montana DEQ documents a joint coal-seam mapping
+dataset and an existing field inspection workflow. Montana DES reports completed
+thermal mapping of the Remington and Short Draw burn scars. The candidate demo
+uses the fictional flights to show why an area missed by the second flight has
+unknown follow-up status. Agency interest and access to releasable survey
+footprints remain unverified. [County GIS](https://custercountymt.gov/services/geographic-information-system/) ·
+[DEQ coordination](https://aml-mtdeq.hub.arcgis.com/pages/burning-coal-seam-coordination) ·
+[Montana DES bulletin](https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf)
+
+At `b6bdcd5` with the working-tree changes, `npm test` passed 114 tests and
+`npm run build` passed on Node 24.12.0. The build flagged the MapLibre bundle
+size. `npm run test:e2e` passed all 28 Chromium/SwiftShader checks with live
+cartography and Earth Search metadata probes enabled and the QGIS 3.44.16
+container used for the synthetic publication check. The survey demo verified
+coverage labels and report exports from fictional inputs. Field coverage and
+subsurface combustion remain separate evidence questions.

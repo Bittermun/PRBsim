@@ -16,7 +16,7 @@ node scripts/prb/publish_observations.ts examples/observation-publication/revisi
 node scripts/prb/serve_observations.mjs $publication
 ```
 
-In PRBsim, enter `http://127.0.0.1:8175/current.geojson` as the layer URL and select **Reload layer**. In QGIS on the same machine, open **Add Vector Layer**, choose **Protocol**, use the HTTP type, and enter the same URL. Check for `practice-a` and `practice-b` in the attribute table. [QGIS vector data sources](https://docs.qgis.org/3.44/en/docs/user_manual/managing_data_source/opening_data.html)
+In PRBsim, enter `http://127.0.0.1:8175/current.geojson` as the layer URL and select **Reload layer**. In QGIS on the same machine, open **Add Vector Layer**, choose **Protocol**, use the HTTP type, and enter the same URL. Check for `practice-a` and `practice-b` in the attribute table. In the layer's **Properties → Rendering**, set **Refresh layer at interval** to **Reload data** and choose a five-second interval for this demonstration. [QGIS vector data sources](https://docs.qgis.org/3.44/en/docs/user_manual/managing_data_source/opening_data.html) · [QGIS rendering settings](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_vector/vector_properties.html)
 
 With the server running, publish revision 2 from a second terminal at the repository root.
 
@@ -25,7 +25,7 @@ $publication = Join-Path $env:TEMP 'prb-observations-local-demo'
 node scripts/prb/publish_observations.ts examples/observation-publication/revision-2.json examples/observation-publication/release-2.json $publication
 ```
 
-Select **Reload layer** in PRBsim. In QGIS, a layer configured under **Properties → Rendering → Refresh layer at interval → Reload data** fetches the source on its configured interval. The integration test explicitly uses `QgsVectorLayer.reload()` on the existing layer in the same QGIS process. To reproduce that operation in the QGIS Python console, select the observation layer and run `iface.activeLayer().reload()`. [QGIS rendering settings](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_vector/vector_properties.html) · [QGIS vector layer API](https://api.qgis.org/api/3.44/classQgsVectorLayer.html#details)
+Select **Reload layer** in PRBsim and let QGIS run its configured interval. The integration test enables **Reload data** on the existing QGIS layer before revision 2 is published and waits for the native one-second timer to update the layer. [PyQGIS refresh settings](https://docs.qgis.org/3.44/en/docs/pyqgis_developer_cookbook/cheat_sheet.html)
 
 In both clients, `practice-a` moves to 106.092° W, 45.039° N, its observation date becomes August 23, 2024 at day precision, and its positional uncertainty becomes 15 m. `practice-b` disappears from `current.geojson`. Both records can still be read from `http://127.0.0.1:8175/releases/1.geojson`.
 

@@ -37,11 +37,12 @@ test('both revisions load from the same HTTP URL and the map drops a withdrawal'
     if (!address || typeof address === 'string') throw new Error('Expected a TCP listener.');
     const url = `http://127.0.0.1:${address.port}/current.geojson`;
     const qgisImage = process.env.PRB_QGIS_IMAGE;
+    const qgisRefreshIntervalMs = 1000;
     const qgis = qgisImage ? spawn('docker', [
-        'run', '--rm', '-i', '--entrypoint', '/usr/bin/python3', '-e', 'QT_QPA_PLATFORM=offscreen',
+        'run', '--rm', '--entrypoint', '/usr/bin/python3', '-e', 'QT_QPA_PLATFORM=offscreen',
         '--mount', `type=bind,source=${resolve('scripts/prb/verify_qgis_publication.py')},target=/tmp/verify.py,readonly`,
-        qgisImage, '/tmp/verify.py', url.replace('127.0.0.1', 'host.docker.internal'),
-    ], { stdio: ['pipe', 'pipe', 'inherit'] }) : null;
+        qgisImage, '/tmp/verify.py', url.replace('127.0.0.1', 'host.docker.internal'), String(qgisRefreshIntervalMs),
+    ], { stdio: ['ignore', 'pipe', 'inherit'] }) : null;
     const lines = qgis && createInterface({ input: qgis.stdout })[Symbol.asyncIterator]();
     async function qgisSnapshot() {
         const line = await lines?.next();
@@ -111,14 +112,12 @@ test('both revisions load from the same HTTP URL and the map drops a withdrawal'
         let after = null;
         let qgisHistory = null;
         if (qgis) {
-            qgis.stdin.write('reload\n');
             after = await qgisSnapshot();
             expect(after.records.map(row => row.attributes)).toEqual([{
                 recordId: 'practice-a', label: 'Practice observation A, corrected', observationDate: '2024-08-23',
                 accuracyMeters: 15, sourceId: 'demo-notebook', license: 'CC0-1.0', reviewStatus: 'synthetic', revision: 2,
             }]);
             expect(after.records[0].coordinates).toEqual([-106.092, 45.039]);
-            qgis.stdin.write('history\n');
             qgisHistory = await qgisSnapshot();
             expect(qgisHistory).toEqual(before);
         }
@@ -134,11 +133,13 @@ test('both revisions load from the same HTTP URL and the map drops a withdrawal'
         await writeFile(receipt, JSON.stringify({
             verifiedAt: new Date().toISOString(), url, requests,
             chromium: { operation: 'Reload layer', archiveRecordIds: browserHistory },
-            qgis: qgis && { operation: 'QgsVectorLayer.reload()', before, after, archive: qgisHistory },
+            qgis: qgis && {
+                operation: 'Refresh layer at interval → Reload data', intervalMs: qgisRefreshIntervalMs,
+                before, after, archive: qgisHistory,
+            },
         }, null, 2) + '\n');
         await testInfo.attach('release-verification', { path: receipt, contentType: 'application/json' });
     } finally {
-        qgis?.stdin.end();
         server.closeAllConnections();
         await new Promise<void>(done => server.close(() => done()));
     }
