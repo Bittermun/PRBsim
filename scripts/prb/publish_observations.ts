@@ -2,7 +2,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAX_IMPORT_BYTES, validateEvidencePackage } from '../../src/prb/data/import.ts';
-import { buildObservationRelease, MAX_RELEASE_BYTES, validateObservationRelease } from '../../src/prb/data/observation-publication.ts';
+import {
+    buildObservationRelease,
+    collectPublicationWarnings,
+    MAX_RELEASE_BYTES,
+    validateObservationRelease
+} from '../../src/prb/data/observation-publication.ts';
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 const parse = (bytes: Uint8Array): unknown => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -36,6 +41,7 @@ export function publishObservations(packagePath: string, notesPath: string, outp
             }
         }
         const release = buildObservationRelease(pkg, notes, sha256(original), parent);
+        const warnings = collectPublicationWarnings(pkg);
         const bytes = Buffer.from(JSON.stringify(release, null, 2) + '\n');
         if (bytes.byteLength > MAX_RELEASE_BYTES) throw new Error('The observation layer exceeds 8 MiB.');
         const archivePath = join(archives, `${release.release.revision}.geojson`);
@@ -50,7 +56,7 @@ export function publishObservations(packagePath: string, notesPath: string, outp
             writeFileSync(draft, bytes, { flag: 'wx' });
             renameSync(draft, currentPath);
         }
-        return { archivePath, currentPath, sha256: sha256(bytes), release: release.release };
+        return { archivePath, currentPath, sha256: sha256(bytes), release: release.release, warnings };
     } finally {
         if (existsSync(draft)) unlinkSync(draft);
         rmdirSync(lock);

@@ -95,14 +95,13 @@ that a subcontractor completed thermal mapping of the Short Draw and Remington
 burn scars under a grant awarded to Custer County DES in 2022. Its figure of
 more than 1,300 mapped active seams covers eastern Montana. Flight footprints,
 survey dates, counting definitions, site records, and pre-fire coverage remain
-outstanding. [Montana DES bulletin](https://prod-des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf)
+outstanding. [Montana DES bulletin](https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf)
 
 Custer County's engineering solicitation covers coal seam mitigation in four
 counties. The county's mitigation specialist description calls for geospatial
-field records, photo metadata, and an audit trail for contractor work. These
-records identify an opportunity to ask for a dated survey footprint and a
-repeat survey for one treatment site. Access to a site record and a field
-comparison are pending. [County solicitation](https://custercountymt.gov/news-announcements/coal-seam-fire-mitigation/) ·
+field records, photo metadata, and an audit trail for contractor work. No site
+record or repeat field survey from this source is present in this repository.
+[County solicitation](https://custercountymt.gov/news-announcements/coal-seam-fire-mitigation/) ·
 [Mitigation specialist description](https://custercountymt.gov/wp-content/uploads/2026/03/Coal-Seam-Mitigation-Specialist.pdf)
 
 On Node 24.12.0 at `f198949`, the import, assessment import provenance, and
@@ -213,16 +212,16 @@ discovery dates, 25 share Richard Spring's cause codes and four explicitly say
 coal seam in the comment. The original 17-incident roster and acreage definition
 are needed to reconcile the NRCS figure. [Richard Spring evidence comparison](richard-spring-case.md#public-occurrence-records-and-cause-coding)
 
-## 2026-11-23 — Local-government survey demonstration review
+## 2026-11-23 — Local-government survey comparison review
 
 Traced the map, evidence import, and survey comparison through the browser
-entry point, sample package, and tests. Custer County DES and GIS in Miles City
-are a candidate audience for A4. Montana DEQ documents a joint coal-seam mapping
-dataset and an existing field inspection workflow. Montana DES reports completed
-thermal mapping of the Remington and Short Draw burn scars. The candidate demo
-uses the fictional flights to show why an area missed by the second flight has
-unknown follow-up status. Agency interest and access to releasable survey
-footprints remain unverified. [County GIS](https://custercountymt.gov/services/geographic-information-system/) ·
+entry point, sample package, and tests. Public state and county records checked
+here include Custer County GIS in Miles City, a Montana DEQ joint coal-seam
+mapping dataset and field inspection workflow, and Montana DES reporting on
+thermal mapping of the Remington and Short Draw burn scars. The built-in sample
+demo uses fictional flights to illustrate why an area missed by a second flight
+has unknown follow-up status; no external agency survey footprints or field
+deployments are verified here. [County GIS](https://custercountymt.gov/services/geographic-information-system/) ·
 [DEQ coordination](https://aml-mtdeq.hub.arcgis.com/pages/burning-coal-seam-coordination) ·
 [Montana DES bulletin](https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf)
 

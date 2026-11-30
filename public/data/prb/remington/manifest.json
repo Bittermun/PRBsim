@@ -1,6 +1,6 @@
 {
   "studyArea": "2024 Remington Wildfire & Southern Montana / Northern Wyoming Powder River Basin",
-  "generatedAt": "2026-09-25T00:00:00Z",
+  "generatedAt": "2026-11-30T00:00:00Z",
   "coreQuestion": "Do surface vegetation wildfires generate new, persistent coal-seam fires, which can subsequently reignite surface vegetation?",
   "datasets": [
     {
@@ -49,9 +49,9 @@
   "dataGapsChecklist": [
     {
       "category": "Verified Post-2024 Subsurface Coal-Fire Point Inventory",
-      "status": "NOT ACQUIRED FROM SOURCES CHECKED (Sept 2026)",
-      "sourcesChecked": "NIFC WFIGS, MT DNRC, BLM Montana/Dakotas Public GIS, MBMG Open-File Catalog, USGS ScienceBase (checked 2026-09-24).",
-      "scientificImpact": "Default real-data mode contains 1 official wildfire perimeter and 0 verified coal-fire point observations. Secondary reporting (Montana Free Press, Sept 2025) describes 107 burning seams mapped after the Remington fire, and a Feb 2026 Montana DES mapping bulletin is noted as a primary-source lead, but no public coordinate inventory with precision and pre-fire baseline metadata has been acquired."
+      "status": "BULLETIN RECONCILED (Nov 2026); PRIMARY INVENTORY UNACQUIRED",
+      "sourcesChecked": "NIFC WFIGS, MT DNRC, BLM Montana/Dakotas Public GIS, MBMG Open-File Catalog, USGS ScienceBase (checked 2026-09-24); Montana DES Mitigation Minute (Feb 2026) PDF verified (Nov 2026).",
+      "scientificImpact": "Default real-data mode contains 1 official wildfire perimeter and 0 verified coal-fire point observations. Secondary reporting (Montana Free Press, Sept 2025) attributes 107 burning seams near Remington to Custer County DES/CM Thermal and Fire; the reconciled Feb 2026 MT DES Mitigation Minute confirms Short Draw and Remington subcontractor mapping under a 2022 4-county grant and reports >1,300 cumulative eastern Montana active seams (with McGhee/Deadman/Prairie Fire planned), but neither publishes public GIS coordinates, survey footprints, counting definitions, pre-fire baselines, or independent scientific ignition validation."
     },
     {
       "category": "Source-Backed Local Clinker & Coal Outcrop Vector Layer",
@@ -86,10 +86,16 @@
       "url": "https://pubs.usgs.gov/pp/p1625a/"
     },
     {
-      "agencyOrCatalog": "Montana Free Press (Sept 2025) & Montana DES Mapping Bulletin Lead (Feb 2026)",
-      "searchParameters": "Remington Fire post-fire coal seam fire mapping (107 reported seams)",
-      "result": "Cataloged in the non-spatial Remington Case Study Evidence Matrix as attributed reporting / primary-source follow-up leads; no point coordinates fabricated.",
-      "url": "https://montanafreepress.org/"
+      "agencyOrCatalog": "Montana Free Press (Sept 2025)",
+      "searchParameters": "Remington Fire post-fire coal seam fire mapping (107 reported seams; Cory Cheguis / CM Thermal and Fire)",
+      "result": "Cataloged in the non-spatial Remington Case Study Evidence Matrix as an attributed secondary report tracing back to Custer County DES/contractor mapping; no primary coordinates released.",
+      "url": "https://montanafreepress.org/2025/09/11/smoldering-in-plain-sight-how-coal-seam-mapping-is-helping-mitigate-fire-risk-across-the-state/"
+    },
+    {
+      "agencyOrCatalog": "Montana DES Mitigation Minute (Feb 2026 PDF)",
+      "searchParameters": "Remington & Short Draw thermal mapping; eastern Montana coal-seam program update (Oct 2026 lead reconciled Nov 2026)",
+      "result": "Bulletin retrieved and verified (p. 1): confirms completed subcontractor mapping for Short Draw and Remington, >1,300 regional seams under 2022 Custer County DES 4-county grant, and planned McGhee/Deadman/Prairie Fire mapping; agency ignition remarks retained as unvalidated agency statements without public GIS coordinates.",
+      "url": "https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf"
     },
     {
       "agencyOrCatalog": "Meredith (2016) Powder River Basin Coal Aquifer Hydrology",
@@ -146,17 +152,17 @@
       },
       {
         "id": "chron-mtdes-bulletin-lead-2026-02",
-        "eventDate": "2025\u20132026 (state/county mapping follow-up)",
+        "eventDate": "2022\u20132026 (2022 Custer County DES grant; Short Draw & Remington thermal mapping reported complete by Feb 2026)",
         "reportOrPublicationDate": "2026-02",
-        "mappedPerimeterDate": "Primary dataset not yet acquired",
-        "evidenceCategory": "unverified_primary_source_lead",
-        "claimOrObservation": "February 2026 Montana Disaster and Emergency Services (MT DES) / county coal-seam mapping bulletin identified as a primary-source follow-up lead to verify survey holder metadata, coordinates, and detection methodology behind post-Remington coal-fire counts.",
-        "reportedPostfireCoalActivity": "Primary GIS point/polygon inventory and attribute table not acquired in local repository as of Sept 2026.",
-        "surveyCoverageStatus": "Pending primary agency data acquisition; rendered as non-spatial lead only.",
-        "prefireBaselineStatus": "Requires cross-checking against pre-2024 MBMG/BLM outcrop fire records.",
-        "groupingUncertainty": "Pending primary survey attribute definitions (individual fumaroles vs. seam complexes).",
-        "sourceCitation": "Montana DES / County Emergency Management Mapping Bulletin Lead (Feb 2026)",
-        "sourceUrl": "https://des.mt.gov/"
+        "mappedPerimeterDate": "Program newsletter only; flight polygons, acquisition dates, and seam point coordinates not published",
+        "evidenceCategory": "agency_program_update",
+        "claimOrObservation": "Montana DES Mitigation Minute (Feb 2026, p. 1; not located in Oct 2026 site search, retrieved Nov 22\u201330, 2026 at des.mt.gov) reports that a subcontractor completed thermal mapping of the Short Draw and Remington burn scars under a 2022 mitigation grant awarded to Custer County DES (Custer, Rosebud, Bighorn, and Powder River counties), bringing the eastern Montana mapped total to over 1,300 active burning seams, with future subcontractor thermal flights and ground verification planned for McGhee, Deadman, and Prairie Fire burn scars. The bulletin's causal statement that long-burning seams contributed to major recent fires is recorded strictly as an agency statement, not an independently validated scientific finding (WFIGS continues to list Remington as Natural / Lightning, attr_IsFireCauseInvestigated=0).",
+        "reportedPostfireCoalActivity": "Reports >1,300 mapped active seams across eastern Montana cumulatively under the 4-county program and completion of Short Draw/Remington thermal flights; supplies no per-fire Remington breakdown, does not independently substantiate the Sept 2025 press figure (107 seams) beyond the same county/contractor effort, and provides no public GIS coordinates or point tables.",
+        "surveyCoverageStatus": "Primary flight footprints, thermal thresholds, negative-coverage areas, and McGhee/Deadman/Prairie Fire follow-up schedules remain unacquired.",
+        "prefireBaselineStatus": "UNRESOLVED: bulletin contains no pre-August 2024 baseline or cross-check differentiating newly ignited vs. pre-existing seams.",
+        "groupingUncertainty": "UNRESOLVED: counting definition for the regional >1,300 figure (individual vents/fumaroles vs. contiguous coal-seam complexes) is unspecified.",
+        "sourceCitation": "Montana DES, Mitigation Minute (Feb 2026, p. 1); earlier Oct 2026 lead reconciled Nov 2026",
+        "sourceUrl": "https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf"
       }
     ],
     "hydrologyContextNote": {

@@ -4,6 +4,82 @@ import type { DatasetSource, SurveyCoverageRecord } from './types.ts';
 
 export type SurveyImportReferences = ReadonlyMap<string, SurveyImportReference>;
 export type CoverageRegion = 'both' | 'baseline_only' | 'followup_only';
+export type SurveyProvenanceRelationship =
+    | 'single_survey'
+    | 'shared_local_package'
+    | 'shared_source_record'
+    | 'shared_publisher'
+    | 'distinct_sources_unverified';
+
+export interface SurveyProvenanceSummary {
+    relationship: SurveyProvenanceRelationship;
+    sharedPackageId: string | null;
+    sharedSourceId: string | null;
+    sharedPublisher: string | null;
+    independentCorroboration: false;
+    note: string;
+}
+
+type SurveyComparisonInput = ReturnType<typeof surveyInput>;
+
+function describeSurveyProvenance(baseline: SurveyComparisonInput, followup: SurveyComparisonInput | null): SurveyProvenanceSummary {
+    if (!followup) {
+        return {
+            relationship: 'single_survey',
+            sharedPackageId: null,
+            sharedSourceId: null,
+            sharedPublisher: null,
+            independentCorroboration: false,
+            note: 'Single dated survey baseline only; spatial overlap and independent corroboration are not evaluated.'
+        };
+    }
+    const basePkg = baseline.originalPackage?.packageId ?? null;
+    const nextPkg = followup.originalPackage?.packageId ?? null;
+    const sharedPackageId = basePkg && basePkg === nextPkg ? basePkg : null;
+    const sharedSourceId = baseline.source.id === followup.source.id ? baseline.source.id : null;
+    const basePub = baseline.source.publisher.trim();
+    const nextPub = followup.source.publisher.trim();
+    const sharedPublisher = basePub && basePub.toLowerCase() === nextPub.toLowerCase() ? basePub : null;
+
+    if (sharedPackageId) {
+        return {
+            relationship: 'shared_local_package',
+            sharedPackageId,
+            sharedSourceId,
+            sharedPublisher,
+            independentCorroboration: false,
+            note: `Both surveys originate from the same local import package ('${sharedPackageId}'${sharedSourceId ? `, source '${sharedSourceId}'` : ''}); spatial overlap reflects one submitted package rather than independent corroboration.`
+        };
+    }
+    if (sharedSourceId) {
+        return {
+            relationship: 'shared_source_record',
+            sharedPackageId: null,
+            sharedSourceId,
+            sharedPublisher,
+            independentCorroboration: false,
+            note: `Both surveys reference the same source record ('${sharedSourceId}'); spatial overlap reflects one attributed source rather than independent corroboration.`
+        };
+    }
+    if (sharedPublisher) {
+        return {
+            relationship: 'shared_publisher',
+            sharedPackageId: null,
+            sharedSourceId: null,
+            sharedPublisher,
+            independentCorroboration: false,
+            note: `Both surveys list the same publisher ('${sharedPublisher}'); spatial overlap requires primary record review and does not establish independent corroboration.`
+        };
+    }
+    return {
+        relationship: 'distinct_sources_unverified',
+        sharedPackageId: null,
+        sharedSourceId: null,
+        sharedPublisher: null,
+        independentCorroboration: false,
+        note: 'Surveys reference distinct source records, but spatial footprint overlap alone does not verify independent collection, unshared contractors, or corroboration of thermal status.'
+    };
+}
 
 function surveyInput(record: SurveyCoverageRecord, source: DatasetSource, references: SurveyImportReferences) {
     const original = references.get(record.id);
@@ -87,6 +163,7 @@ export function compareSurveys(
         baseline: baselineInput,
         followup: followupInput,
         regions,
+        provenance: describeSurveyProvenance(baselineInput, followupInput),
         inspectionQuestion,
         method: 'Reported footprints overlaid in WGS84 longitude and latitude. Detection results summarize each source survey. Review detection conditions before interpreting differences. Treatment outcomes require field evidence.'
     };

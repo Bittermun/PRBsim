@@ -79,6 +79,22 @@ export interface AssessmentContext {
     dataset: PRBEvidenceDataset;
 }
 
+export interface AssessmentProvenanceSummary {
+    recordCount: number;
+    distinctSourceIds: number;
+    distinctPublishers: number;
+    sharedPackages: Array<{
+        packageId: string;
+        originalPackageSha256: string | null;
+        recordIds: string[];
+    }>;
+    sharedSources: Array<{
+        sourceId: string;
+        recordIds: string[];
+    }>;
+    independentCorroboration: false;
+}
+
 export interface LocationAssessment {
     schemaVersion: 1;
     methodVersion: 'prb-evidence-context-v1' | 'prb-evidence-context-v2';
@@ -95,6 +111,7 @@ export interface LocationAssessment {
     geologicalRecordIds: string[];
     surveyRecordIds: string[];
     inputReferences: InputReference[];
+    provenanceSummary?: AssessmentProvenanceSummary;
     syntheticInfluence: boolean;
     causalConclusion: 'unresolved';
     pathways: ResearchPathwayChecklist[];
@@ -401,10 +418,16 @@ export function assessLocation(
     }
     const repeatedSiteIds = new Set([...siteVisits].filter(([, visits]) => visits.count > 1 && visits.earliestEnd < visits.latestStart)
         .map(([siteId]) => siteId));
+    const repeatCandidates = applicableObservations.filter(record => repeatedSiteIds.has(record.siteId));
+    const repeatSourceStreamNote = repeatCandidates.length > 1
+        && (new Set(repeatCandidates.map(r => r.sourceId)).size === 1
+            || new Set(repeatCandidates.map(r => /^local:([^:]+):source:/.exec(r.sourceId)?.[1] ?? r.sourceId)).size === 1)
+        ? ' Applicable repeat records share a single declared source or local package stream and require independent verification.'
+        : '';
     const repeats = describeEvidence('repeat_observations', 'Repeat observation logs',
-        applicableObservations.filter(record => repeatedSiteIds.has(record.siteId)), filtered.observations,
+        repeatCandidates, filtered.observations,
         record => 'status' in record && record.status !== 'unverified_report',
-        'Repeat records at the same nominal location/site do not by themselves establish comparable measurements or persistent combustion; readings, methods, and grouping require review.');
+        `Repeat records at the same nominal location/site do not by themselves establish comparable measurements or persistent combustion; readings, methods, and grouping require review.${repeatSourceStreamNote}`);
     const causeNotes = applicablePerimeters.map(perim => {
         const cause = [perim.reportedCauseGeneral || perim.fireCause, perim.reportedCauseSpecific].filter(Boolean).join(' / ') || 'unspecified';
         const investigated = perim.isFireCauseInvestigated === undefined || perim.isFireCauseInvestigated === null
@@ -468,6 +491,58 @@ export function assessLocation(
 
     const inputReferences = Array.from(inputRefsMap.values()).sort((a, b) => a.recordId.localeCompare(b.recordId));
 
+    const packageGroups = new Map<string, { sha256: string | null; recordIds: string[] }>();
+    const sourceGroups = new Map<string, string[]>();
+    const publisherSet = new Set<string>();
+    for (const ref of inputReferences) {
+        const sList = sourceGroups.get(ref.sourceId);
+        if (sList) sList.push(ref.recordId);
+        else sourceGroups.set(ref.sourceId, [ref.recordId]);
+
+        const pkgMatch = /^local:([^:]+):source:[^:]+$/.exec(ref.sourceId);
+        const pkgKey = pkgMatch?.[1] ?? (ref.originalPackageSha256 ? `sha256:${ref.originalPackageSha256}` : null);
+        if (pkgKey) {
+            const pGroup = packageGroups.get(pkgKey);
+            if (pGroup) pGroup.recordIds.push(ref.recordId);
+            else packageGroups.set(pkgKey, { sha256: ref.originalPackageSha256 ?? null, recordIds: [ref.recordId] });
+        }
+
+        const pub = sourceMap.get(ref.sourceId)?.publisher?.trim().toLowerCase();
+        if (pub) publisherSet.add(pub);
+    }
+    const sharedPackages = Array.from(packageGroups.entries())
+        .filter(([, group]) => group.recordIds.length > 1)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([packageId, group]) => ({ packageId, originalPackageSha256: group.sha256, recordIds: group.recordIds }));
+    const sharedSources = Array.from(sourceGroups.entries())
+        .filter(([, ids]) => ids.length > 1)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([sourceId, recordIds]) => ({ sourceId, recordIds }));
+    const provenanceSummary: AssessmentProvenanceSummary = {
+        recordCount: inputReferences.length,
+        distinctSourceIds: sourceGroups.size,
+        distinctPublishers: publisherSet.size,
+        sharedPackages,
+        sharedSources,
+        independentCorroboration: false
+    };
+
+    for (const sharedPkg of sharedPackages) {
+        caveats.push(
+            `Shared-package provenance: records (${sharedPkg.recordIds.join(', ')}) originate from local package '${sharedPkg.packageId}'${sharedPkg.originalPackageSha256 ? ` (SHA-256 ${sharedPkg.originalPackageSha256.slice(0, 12)}…)` : ''}; spatial overlap or repeated entries within one unreviewed package do not establish independent corroboration.`
+        );
+    }
+    for (const sharedSrc of sharedSources) {
+        caveats.push(
+            `Shared-source provenance: records (${sharedSrc.recordIds.join(', ')}) reference the same source '${sharedSrc.sourceId}'; co-located entries under one source do not constitute independent corroboration.`
+        );
+    }
+    if (inputReferences.length > 1) {
+        caveats.push(
+            `Spatial overlap vs. independent corroboration: ${inputReferences.length} overlapping or context records across ${sourceGroups.size} declared source ID(s) show geographic co-location only, not independent corroboration; shared agency lineage, underlying contractors, and primary field confirmation require separate review.`
+        );
+    }
+
     return {
         schemaVersion: 1,
         methodVersion: 'prb-evidence-context-v2',
@@ -488,6 +563,7 @@ export function assessLocation(
         geologicalRecordIds,
         surveyRecordIds,
         inputReferences,
+        provenanceSummary,
         syntheticInfluence,
         causalConclusion: 'unresolved',
         pathways,

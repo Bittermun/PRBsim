@@ -149,6 +149,7 @@ export interface RemingtonChronologyEntry {
     evidenceCategory:
         | 'verified_geospatial_record'
         | 'attributed_secondary_report'
+        | 'agency_program_update'
         | 'unverified_primary_source_lead';
     claimOrObservation: string;
     reportedPostfireCoalActivity: string;

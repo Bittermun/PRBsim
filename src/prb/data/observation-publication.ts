@@ -1,5 +1,10 @@
 import type { EvidenceImportPackage } from './import.ts';
-import { isValidIsoCalendarDate, validateGeometry } from './load.ts';
+import {
+    appendObservationNote,
+    isValidIsoCalendarDate,
+    normalizeSuppliedAccuracyMeters,
+    validateGeometry
+} from './load.ts';
 import type { CoalFireObservation } from './types.ts';
 
 type ObservationGeometry = CoalFireObservation['geometry'];
@@ -138,6 +143,16 @@ function observationContent({ geometry, properties }: ReleaseFeature): string {
     return JSON.stringify([geometry, record]);
 }
 
+/** Collect non-fatal publication normalization notices (such as zero-accuracy conversion). */
+export function collectPublicationWarnings(pkg: EvidenceImportPackage): string[] {
+    const warnings: string[] = [];
+    for (const observation of pkg.observations) {
+        const { warning } = normalizeSuppliedAccuracyMeters(observation.accuracyMeters, observation.id);
+        if (warning) warnings.push(warning);
+    }
+    return warnings;
+}
+
 export function buildObservationRelease(
     pkg: EvidenceImportPackage,
     notes: ReleaseNotes,
@@ -154,7 +169,9 @@ export function buildObservationRelease(
     }
     const sources = new Map(pkg.sources.map(source => [source.id, source]));
     const features = pkg.observations.map((observation): ReleaseFeature => {
-        const source = sources.get(observation.sourceId)!;
+        const source = sources.get(observation.sourceId);
+        if (!source) throw new Error(`Observation ${observation.id} references unknown sourceId ${observation.sourceId}.`);
+        const accuracy = normalizeSuppliedAccuracyMeters(observation.accuracyMeters, observation.id);
         return {
             type: 'Feature',
             id: observation.id,
@@ -163,11 +180,12 @@ export function buildObservationRelease(
                 recordId: observation.id, siteId: observation.siteId, label: observation.label,
                 observationDate: observation.observationDate, datePrecision: observation.datePrecision,
                 endDate: observation.endDate ?? null, lastObservedDate: observation.lastObservedDate ?? null,
-                accuracyMeters: observation.accuracyMeters || null, sourceId: source.id, sourceName: source.name,
+                accuracyMeters: accuracy.accuracyMeters, sourceId: source.id, sourceName: source.name,
                 publisher: source.publisher, sourceUrl: source.url, sourceRetrievedOn: source.retrievalDate,
                 sourceLimitations: source.limitations, license: source.license,
                 reportedStatus: observation.status, evidenceMethods: observation.evidenceMethods.join(', '),
-                notes: observation.notes, reviewStatus: pkg.isSynthetic ? 'synthetic' : 'unreviewed',
+                notes: appendObservationNote(observation.notes, accuracy.note),
+                reviewStatus: pkg.isSynthetic ? 'synthetic' : 'unreviewed',
                 isSynthetic: pkg.isSynthetic, layerId: pkg.packageId, revision: pkg.revision,
                 originalPackageSha256: packageSha256,
             }

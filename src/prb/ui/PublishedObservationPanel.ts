@@ -86,7 +86,7 @@ export class PublishedObservationPanel {
             ${data.features.length ? `<div class="tool-table-scroll"><table class="tool-table">
                 <thead><tr><th>Observation</th><th>Event date</th><th>Source and license</th><th>Review</th><th>Location uncertainty</th></tr></thead>
                 <tbody>${data.features.map(({ properties: p }) => `
-                    <tr><td>${escapeHtml(p.label)}<br><small>${escapeHtml(p.recordId)}</small></td>
+                    <tr><td>${escapeHtml(p.label)}<br><small>${escapeHtml(p.recordId)}</small>${p.notes ? `<br><small>${escapeHtml(p.notes)}</small>` : ''}</td>
                     <td>${p.observationDate} (${p.datePrecision})</td>
                     <td><a href="${escapeHtml(p.sourceUrl)}">${escapeHtml(p.sourceName)}</a><br>${escapeHtml(p.license)}</td>
                     <td>${p.reviewStatus === 'synthetic' ? 'Synthetic' : 'Unreviewed'}</td>

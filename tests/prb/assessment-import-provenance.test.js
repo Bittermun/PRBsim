@@ -114,3 +114,48 @@ test('bundled and archived v1 references retain their existing processed-file ch
     assert.equal(rows[1][rows[0].indexOf('Method_Version')], 'prb-evidence-context-v1');
     assert.deepEqual(JSON.parse(rows[1][rows[0].indexOf('Input_References_JSON')]), references);
 });
+
+test('shared-package provenance distinguishes spatial overlap from independent corroboration', async () => {
+    const store = new EvidenceImportStore(bundled(), { storage: null });
+    const poly = { type: 'Polygon', coordinates: [[[-106.3, 45.0], [-106.2, 45.0], [-106.2, 45.1], [-106.3, 45.1], [-106.3, 45.0]]] };
+    const sharedPkg = {
+        schemaVersion: 1,
+        packageId: 'shared-provenance-pkg',
+        revision: 1,
+        isSynthetic: false,
+        sources: [
+            { id: 'src-obs', name: 'Local obs source', publisher: 'Org A', retrievalDate: '2026-10-20', url: 'https://example.org/obs', license: 'Test', crs: 'EPSG:4326', spatialAccuracy: 'Unknown', limitations: 'Test only', isSynthetic: false },
+            { id: 'src-surv', name: 'Local survey source', publisher: 'Org A', retrievalDate: '2026-10-20', url: 'https://example.org/surv', license: 'Test', crs: 'EPSG:4326', spatialAccuracy: 'Unknown', limitations: 'Test only', isSynthetic: false }
+        ],
+        sites: [{ id: 'site', name: 'Site', coalSeam: 'Unknown', groupingUncertainty: 'unresolved_multi_vent', groupingNotes: 'Test', boundaryGeometry: null, isSynthetic: false }],
+        observations: [{ id: 'obs-1', siteId: 'site', label: 'Obs 1', observationDate: '2024-08-05', datePrecision: 'day', status: 'unverified_report', evidenceMethods: ['visual_smoke'], accuracyMeters: 10, sourceId: 'src-obs', notes: 'Test', isSynthetic: false, geometry: { type: 'Point', coordinates: [-106.25, 45.05] } }],
+        surveys: [{ id: 'surv-1', surveyName: 'Survey 1', surveyDate: '2024-08-10', method: 'Thermal', result: 'anomalies_detected', sourceId: 'src-surv', notes: 'Test', isSynthetic: false, geometry: poly }]
+    };
+    const otherPkg = {
+        schemaVersion: 1,
+        packageId: 'second-distinct-pkg',
+        revision: 1,
+        isSynthetic: false,
+        sources: [{ id: 'src-2', name: 'Second package source', publisher: 'Org B', retrievalDate: '2026-10-20', url: 'https://example.org/b', license: 'Test', crs: 'EPSG:4326', spatialAccuracy: 'Unknown', limitations: 'Test only', isSynthetic: false }],
+        sites: [],
+        observations: [],
+        surveys: [{ id: 'surv-2', surveyName: 'Survey 2', surveyDate: '2024-08-12', method: 'Thermal', result: 'anomalies_detected', sourceId: 'src-2', notes: 'Test', isSynthetic: false, geometry: poly }]
+    };
+    const r1 = await store.apply(await store.preview(JSON.stringify(sharedPkg)));
+    assert.equal(r1.ok, true);
+    const r2 = await store.apply(await store.preview(JSON.stringify(otherPkg)));
+    assert.equal(r2.ok, true);
+
+    const filter = { startDate: '2024-08-01', endDate: '2024-08-30', includeSynthetic: false, allowedStatuses: ['unverified_report'] };
+    const filtered = filterEvidence(r2.dataset, filter);
+    const obsId = filtered.observations[0].id;
+    const assessment = assessLocation({ kind: 'observation', observationId: obsId }, filtered, r2.dataset.manifest, filter, r2.dataset.syntheticSources, { dataset: r2.dataset });
+    assert.ok(assessment);
+    assert.equal(assessment.provenanceSummary?.independentCorroboration, false);
+    assert.equal(assessment.provenanceSummary?.sharedPackages.length, 1);
+    assert.equal(assessment.provenanceSummary?.sharedPackages[0].packageId, 'shared-provenance-pkg');
+    assert.equal(assessment.provenanceSummary?.sharedPackages[0].recordIds.length, 2);
+    assert.match(assessment.caveats[0], /^Causal direction unresolved/);
+    assert.ok(assessment.caveats.some(c => c.includes('Shared-package provenance')));
+    assert.ok(assessment.caveats.some(c => c.includes('Spatial overlap vs. independent corroboration')));
+});

@@ -73,6 +73,7 @@ function renderReport(report: SurveyComparison): string {
                 <td>${resultLabels[baseline]}</td><td>${resultLabels[followup]}</td></tr>`).join('')}</tbody>
         </table>
         <p>${escapeHtml(report.method)}</p>
+        <p class="survey-provenance">${escapeHtml(report.provenance.note)}</p>
         <div class="survey-sources">${renderSurveySource(baseline)}
         ${followup ? renderSurveySource(followup) : ''}</div>
     </article>`;

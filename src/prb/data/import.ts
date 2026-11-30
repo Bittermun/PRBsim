@@ -1,6 +1,11 @@
 /** Local, unreviewed evidence intake. A file checksum never verifies a scientific claim. */
 import type { PRBEvidenceDataset, DatasetSource, CoalFireSite, CoalFireObservation, SurveyCoverageRecord } from './types.ts';
-import { isValidIsoCalendarDate, validateDatasetIntegrity, validateGeometry } from './load.ts';
+import {
+    isValidIsoCalendarDate,
+    normalizeSuppliedAccuracyMeters,
+    validateDatasetIntegrity,
+    validateGeometry
+} from './load.ts';
 
 export const IMPORT_STORAGE_KEY = 'prbsim.local-evidence.v1';
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -251,14 +256,13 @@ function normalize(pkg: EvidenceImportPackage, sha256: string): NormalizedPackag
         groupingNotes: `${site.groupingNotes}\n${provenance} Original supplied grouping: ${site.groupingUncertainty}. Grouping requires review.`
     }));
     const observations = pkg.observations.map(observation => {
-        const zero = observation.accuracyMeters === 0;
-        const accuracyNote = zero ? 'Supplied zero accuracy was converted to unknown; zero can describe manual placement or a mock provider, not perfect accuracy.' : '';
-        if (zero) warnings.push(`Observation ${observation.id}: supplied zero accuracy converted to unknown.`);
+        const accuracy = normalizeSuppliedAccuracyMeters(observation.accuracyMeters, observation.id);
+        if (accuracy.warning) warnings.push(accuracy.warning);
         return {
             ...observation, id: recordId(observation.id), siteId: recordId(observation.siteId), sourceId: sourceId(observation.sourceId),
             label: `${pkg.isSynthetic ? 'SYNTHETIC ' : ''}Local unreviewed report: ${observation.label}`,
-            status: 'unverified_report' as const, accuracyMeters: zero ? null : observation.accuracyMeters,
-            notes: `${observation.notes}\n${provenance} Original supplied status: ${observation.status}.${accuracyNote ? ` ${accuracyNote}` : ''}`
+            status: 'unverified_report' as const, accuracyMeters: accuracy.accuracyMeters,
+            notes: `${observation.notes}\n${provenance} Original supplied status: ${observation.status}.${accuracy.note ? ` ${accuracy.note}` : ''}`
         };
     });
     const surveys = pkg.surveys.map(survey => ({

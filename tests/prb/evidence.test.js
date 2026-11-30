@@ -111,7 +111,15 @@ describe('PRB Production Data Loading & Provenance (Phase 1 & Phase 3)', () => {
 
             // Phase 5: Non-spatial Remington Case Study Evidence Matrix is present in manifest
             assert.ok(data.manifest.remingtonCaseChronology);
-            assert.ok(data.manifest.remingtonCaseChronology.entries.length >= 4);
+            const chronology = data.manifest.remingtonCaseChronology;
+            assert.ok(chronology.entries.length >= 4);
+            assert.deepEqual(chronology.entries.map(e => e.reportOrPublicationDate), ['2024-08-22', '2025-01-15', '2025-09', '2026-02']);
+            const desEntry = chronology.entries.find(e => e.id === 'chron-mtdes-bulletin-lead-2026-02');
+            assert.ok(desEntry);
+            assert.equal(desEntry.evidenceCategory, 'agency_program_update');
+            assert.equal(desEntry.sourceUrl, 'https://des.mt.gov/Mitigation/Mitigation-Minute-Feb-2026.pdf');
+            assert.match(desEntry.claimOrObservation, /1,300/);
+            assert.match(desEntry.claimOrObservation, /not an independently validated scientific finding/i);
         } finally {
             globalThis.fetch = prevFetch;
         }

@@ -21,6 +21,32 @@ export class ValidationError extends Error {
     }
 }
 
+export const ZERO_ACCURACY_CONVERSION_NOTE =
+    'Supplied zero accuracy was converted to unknown; zero can describe manual placement or a mock provider, not perfect accuracy.';
+
+/** Normalize supplied 0 m coordinate accuracy to unknown (`null`) with a shared warning and note. */
+export function normalizeSuppliedAccuracyMeters(accuracyMeters: number | null, observationId?: string): {
+    accuracyMeters: number | null;
+    convertedZero: boolean;
+    note: string;
+    warning: string | null;
+} {
+    const convertedZero = accuracyMeters === 0;
+    return {
+        accuracyMeters: convertedZero ? null : accuracyMeters,
+        convertedZero,
+        note: convertedZero ? ZERO_ACCURACY_CONVERSION_NOTE : '',
+        warning: convertedZero && observationId
+            ? `Observation ${observationId}: supplied zero accuracy converted to unknown.`
+            : null
+    };
+}
+
+export function appendObservationNote(baseNote: string, addition: string): string {
+    if (!addition) return baseNote;
+    return baseNote ? `${baseNote}\n${addition}` : addition;
+}
+
 /**
  * Validates that an ISO 8601 date string (YYYY-MM-DD) is both syntactically valid
  * and represents a real calendar date (e.g., rejects 2024-02-30 or 2024-13-01).
