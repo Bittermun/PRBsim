@@ -1,0 +1,113 @@
+{
+  "perimeter_sha256": "a64b72996653cc1800b7a4e6b5a77b3935b492fb3384ed3130cadee44cbe962f",
+  "perimeter_properties": {
+    "attr_IncidentName": "Richard Spring",
+    "attr_UniqueFireIdentifier": "2021-MTLG29-000428",
+    "attr_IrwinID": null,
+    "attr_FireCause": "Natural",
+    "attr_FireCauseGeneral": "Natural",
+    "attr_FireCauseSpecific": "Other",
+    "attr_IsFireCauseInvestigated": null,
+    "poly_GISAcres": 171130.1,
+    "poly_PolygonDateTime": null
+  },
+  "sources": {
+    "before": {
+      "id": "LC08_L2SP_036028_20210804_02_T1",
+      "datetime": "2021-08-04T17:54:19.801509Z",
+      "assets": {
+        "lwir11": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_ST_B10.TIF",
+        "qa": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_ST_QA.TIF",
+        "qa_pixel": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_QA_PIXEL.TIF",
+        "red": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_SR_B4.TIF",
+        "nir08": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_SR_B5.TIF",
+        "qa_radsat": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/036/028/LC08_L2SP_036028_20210804_20210811_02_T1/LC08_L2SP_036028_20210804_20210811_02_T1_QA_RADSAT.TIF"
+      }
+    },
+    "after": {
+      "id": "LC08_L2SP_035028_20210829_02_T1",
+      "datetime": "2021-08-29T17:48:16.832172Z",
+      "assets": {
+        "lwir11": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/035/028/LC08_L2SP_035028_20210829_20210909_02_T1/LC08_L2SP_035028_20210829_20210909_02_T1_ST_B10.TIF",
+        "qa": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/035/028/LC08_L2SP_035028_20210829_20210909_02_T1/LC08_L2SP_035028_20210829_20210909_02_T1_ST_QA.TIF",
+        "qa_pixel": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2021/035/028/LC08_L2SP_035028_20210829_20210909_02_T1/LC08_L2SP_035028_20210829_20210909_02_T1_QA_PIXEL.TIF"
+      }
+    },
+    "terrain": {
+      "id": "Copernicus_DSM_COG_10_N45_00_W107_00_DEM",
+      "datetime": "2021-04-22T00:00:00Z",
+      "assets": {
+        "data": "https://elevationeuwest.blob.core.windows.net/copernicus-dem/COP30_hh/Copernicus_DSM_COG_10_N45_00_W107_00_DEM.tif"
+      }
+    }
+  },
+  "method": {
+    "crs": "EPSG:32613",
+    "pixel_m": 30,
+    "grid_bounds": [
+      355710,
+      5043150,
+      406350,
+      5084520
+    ],
+    "sample_spacing_m": 120,
+    "inside_buffer_m": 240,
+    "reference_ring_m": [
+      360,
+      5000
+    ],
+    "max_match_distance_m": 6000,
+    "max_st_qa_k": 3,
+    "excluded_qa_pixel_bits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "calipers": {
+      "elevation_m": 120.0,
+      "slope_deg": 8.0,
+      "pre_ndvi": 0.12,
+      "pre_temperature_c": 4.0
+    },
+    "matching": "Nearest standardized covariates and location, without reference reuse or outcome-based preference."
+  },
+  "coverage": {
+    "interior": {
+      "area_cells": 722814,
+      "pre_valid": 648386,
+      "post_valid": 654607,
+      "joint_with_covariates": 582903
+    },
+    "reference": {
+      "area_cells": 782114,
+      "pre_valid": 733874,
+      "post_valid": 588964,
+      "joint_with_covariates": 549285
+    }
+  },
+  "interior_candidates": 36419,
+  "reference_candidates": 34348,
+  "matched_pairs": 14838,
+  "matched_surface_temperature": {
+    "interior_mean_change_c": -13.134119593497797,
+    "reference_mean_change_c": -15.4268392235591,
+    "mean_difference_in_change_c": 2.2927196300613026,
+    "difference_quartiles_c": [
+      0.656280517578125,
+      2.3105926513671875,
+      3.94439697265625
+    ],
+    "mean_absolute_covariate_differences": {
+      "elevation_m": 25.323834892424117,
+      "slope_deg": 1.4658828507167363,
+      "pre_ndvi": 0.023001450318694997,
+      "pre_temperature_c": 0.9104000163023677
+    },
+    "mean_pair_distance_m": 3944.637723029891
+  },
+  "limits": "Descriptive daytime surface-temperature comparison. Geology, wind and a full independent fire history are unmeasured. The reference ring is outside this perimeter. Thermal pixels do not verify underground combustion."
+}

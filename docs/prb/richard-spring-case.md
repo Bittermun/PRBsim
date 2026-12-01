@@ -73,3 +73,12 @@ python scripts/prb/match_landsat_reference.py "$case/wfigs_richard_spring.geojso
 ```
 
 `matched-landsat.json` records the inputs, coverage, sampling rules, and aggregate result. `matched-pixels.csv` provides the pair-level inputs and differences. `matched-locations.png` maps the locations.
+
+## Five-date follow-up
+
+The December 1, 2026 replay added two pre-fire July scenes and a late
+September scene. The same 14,165 pairs gave a **+0.13°C** pre-fire contrast,
+**+2.33°C** from August 4 to 29, and **+2.52°C** from August 4 to
+September 21. These results support field follow-up on the surface-temperature
+signal. Subsurface ignition requires independent measurements.
+[Data, protocol, and replay](../../research/richard-spring-2026-12-01/README.md)
